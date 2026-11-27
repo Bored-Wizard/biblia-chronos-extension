@@ -1,0 +1,6 @@
+allowBuilds:
+  '@google/genai': set this to true or false
+  protobufjs: set this to true or false
+minimumReleaseAgeExclude:
+  - seed-bible-extension-scripts@1.19.0
+  - seed-bible@1.19.0

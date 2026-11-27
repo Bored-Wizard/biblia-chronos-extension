@@ -1,0 +1,356 @@
+/* Record pages, in the panels over the timeline. Ported from Biblia Chronos
+   (the styles of src/pages/people/[id].astro, EntityHeader, Relations,
+   Scripture, Description, DescendantTree, EventList, Succession, and Sources,
+   jamers99/biblia-chronos, MIT). */
+
+.layer-body section > h2:first-child {
+  margin-top: 2rem;
+}
+
+/* Links between records, and to Scripture, are buttons that look like links. */
+.record-link,
+.cite,
+.ref,
+.kings .length {
+  font: inherit;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+  text-align: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+.record-link:hover {
+  text-decoration-thickness: 2px;
+}
+/* A button is never narrower than its longest word, and some names have no
+   spaces to break at ("Humility/Temptation/Reconciliation"). */
+.record-link,
+.cite,
+.ref {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.chronos button.record-link:active,
+.chronos button.cite:active,
+.chronos button.ref:active {
+  transform: none;
+}
+
+/* The header: kind, name, facts, lede */
+.record-header .kind {
+  margin: 0 0 0.25rem;
+}
+.record-header .subtitle {
+  margin: -0.25rem 0 0;
+  color: var(--ink-2);
+}
+.record-header .lede {
+  font: 1.1rem/1.55 var(--serif);
+  color: var(--ink-2);
+  max-width: var(--measure);
+  margin: 1.1rem 0 0;
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin: 1rem 0 0;
+}
+.facts dt {
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+.facts dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Family & connections */
+.relations {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 0.4rem 1rem;
+  margin: 1.25rem 0 0;
+}
+.relation {
+  display: contents;
+}
+.relations dt {
+  color: var(--ink-3);
+  font-size: 0.88rem;
+  padding-top: 0.1rem;
+}
+.relations dd {
+  margin: 0;
+}
+@media (max-width: 420px) {
+  .relations {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0 1rem;
+  }
+  .relations dt {
+    margin-top: 0.5rem;
+  }
+}
+
+.layer-body .small {
+  font-size: 0.85rem;
+  margin-top: -0.25rem;
+}
+.line {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0;
+  font-family: var(--serif);
+}
+.line li:not(:last-child)::after {
+  content: "→";
+  color: var(--ink-3);
+  margin: 0 0.45rem;
+}
+
+/* Descendants */
+.tree {
+  list-style: none;
+  margin: 0;
+  padding-left: 1.1rem;
+}
+section > .tree {
+  padding-left: 0;
+}
+.tree li {
+  position: relative;
+  padding: 0.1rem 0 0.1rem 0.9rem;
+  border-left: 1px solid var(--rule);
+}
+.tree li:last-child {
+  border-left-color: transparent;
+}
+.tree li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0.7rem;
+  height: 0.95rem;
+  border-left: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  margin-left: -1px;
+}
+
+/* Events */
+.event-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.event-list li {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.2rem 0;
+}
+.event-list .when {
+  color: var(--ink-3);
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Easton's, and In Scripture: references open in the reader */
+.layer-body .prose {
+  font-family: var(--serif);
+  font-size: 1.02rem;
+  line-height: 1.65;
+  max-width: var(--measure);
+}
+.cite,
+.ref {
+  color: inherit;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 0.2em;
+}
+.cite:hover,
+.ref:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+/* In the chapter being read */
+.cite.here,
+.ref.here {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration-color: currentColor;
+}
+.layer-body summary {
+  cursor: pointer;
+  color: var(--ink-2);
+}
+.refs {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+.refs strong {
+  font-weight: 600;
+}
+
+/* A kingdom's line of kings */
+.succession {
+  margin: 1.5rem 0;
+}
+.succession .bar {
+  position: relative;
+  height: 22px;
+}
+.seg {
+  position: absolute;
+  top: 0;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--surface);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--tone) 40%, transparent);
+  cursor: pointer;
+}
+.seg.opens {
+  border-left-width: 3px;
+}
+.seg:hover {
+  background: color-mix(in srgb, var(--tone) 70%, transparent);
+}
+.seg.sub {
+  top: 18px;
+  height: 3px;
+  border: 0;
+  background: var(--tone);
+}
+.seg.current {
+  background: var(--tone);
+  outline: 1.5px solid var(--accent);
+  outline-offset: 1px;
+  z-index: 1;
+}
+.chronos button.seg:active {
+  transform: none;
+}
+.succession figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.78rem;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.succession .houses {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.2rem 0.9rem;
+}
+.succession .key {
+  font: italic 0.85rem var(--serif);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.succession .key::before {
+  content: "";
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.35rem;
+  border-radius: 2px;
+  background: var(--tone);
+}
+.kings,
+.kings ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.kings {
+  margin-top: 1.5rem;
+}
+.kings .house {
+  padding: 0.1rem 0 0.1rem 0.9rem;
+  border-left: 3px solid var(--tone);
+  margin-bottom: 0.9rem;
+}
+.kings .house-name {
+  margin: 0 0 0.2rem;
+  font: italic 0.95rem var(--serif);
+  color: color-mix(in srgb, var(--tone) 60%, var(--ink));
+}
+.kings ol li {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  padding: 0.15rem 0;
+  align-items: baseline;
+}
+.kings li.current .who .record-link {
+  font-weight: 600;
+  color: var(--ink);
+}
+.kings .when,
+.kings .length {
+  color: var(--ink-3);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+.kings .length:hover {
+  text-decoration: underline;
+}
+.kings .note {
+  margin-left: 0.5rem;
+  font-size: 0.82rem;
+  color: var(--ink-3);
+}
+@media (max-width: 420px) {
+  .kings ol li {
+    grid-template-columns: 6rem minmax(0, 1fr);
+  }
+  .kings .length {
+    display: none;
+  }
+}
+
+/* Sources */
+.sources {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.8rem;
+  color: var(--ink-3);
+}
+.layer-body .sources h2 {
+  font-size: 0.8rem;
+  margin: 0 0 0.4rem;
+}
+.sources ul,
+.credits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.credits li {
+  margin: 0.3rem 0;
+}
+.credits .url {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
+  user-select: all;
+}

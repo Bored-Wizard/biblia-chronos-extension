@@ -1,0 +1,480 @@
+/* The timeline. Ported from Biblia Chronos (src/components/Timeline.svelte,
+   jamers99/biblia-chronos, MIT), plus how it marks what the reader's selected
+   verses mention (.mentioned). */
+
+.timeline {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--paper);
+}
+.timeline svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  user-select: none;
+  touch-action: none; /* every pinch and drag is the timeline's, never the browser's */
+  font-family: var(--sans);
+}
+.timeline svg:active {
+  cursor: grabbing;
+}
+
+.timeline .band {
+  fill: transparent;
+}
+.timeline .band.alt {
+  fill: var(--band);
+}
+.timeline .era-edge {
+  stroke: var(--gold);
+  stroke-opacity: 0.25;
+  stroke-dasharray: 2 6;
+}
+.timeline .era {
+  cursor: pointer;
+}
+.timeline .era-name {
+  font-family: var(--serif);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  fill: var(--title);
+  transition: fill 0.2s;
+}
+.timeline .era:hover .era-name {
+  fill: var(--gold);
+  fill-opacity: 0.35;
+}
+.timeline .era-dates {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  fill: var(--ink-3);
+}
+.timeline .tick-mark {
+  stroke: var(--gold);
+  stroke-opacity: 0.6;
+}
+.timeline .tick {
+  font-size: 11px;
+  fill: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline .item {
+  cursor: pointer;
+  transition:
+    opacity 0.2s,
+    transform 0.28s cubic-bezier(0.2, 0.7, 0.3, 1);
+  /* Fade in when added: CSS, as a zoom can add dozens of items a frame */
+  animation: appear 0.18s;
+}
+.timeline .item.dim {
+  opacity: 0.18;
+}
+.timeline .hit {
+  fill: transparent;
+}
+.timeline .item text {
+  font-size: 12px;
+  fill: var(--ink-2);
+}
+.timeline .item text.strong {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.timeline .person text.strong {
+  font: 600 14px var(--serif);
+}
+.timeline .item:hover text {
+  fill: var(--ink);
+}
+.timeline .item.focus text {
+  fill: var(--accent);
+  font: 600 16px var(--serif);
+}
+.timeline .stem {
+  stroke: var(--rule);
+}
+.timeline .item.focus .stem,
+.timeline .item:hover .stem {
+  stroke: var(--gold);
+}
+.timeline .bar,
+.timeline .dot {
+  fill: var(--events);
+}
+.timeline .dot {
+  stroke: var(--paper);
+  stroke-width: 2;
+  paint-order: stroke;
+}
+.timeline .ribbon {
+  fill: var(--people);
+}
+.timeline .sighting {
+  fill: var(--people);
+  stroke: var(--paper);
+  stroke-width: 1.5;
+  paint-order: stroke;
+}
+.timeline .item.focus .ribbon,
+.timeline .item.focus .sighting {
+  fill: var(--accent);
+}
+
+/* What the reader's selected verses mention: a gold halo and a bold name. */
+.timeline .item.mentioned text {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.timeline .item.mentioned .dot,
+.timeline .item.mentioned .ribbon,
+.timeline .item.mentioned .bar,
+.timeline .item.mentioned .sighting {
+  stroke: var(--gold);
+  stroke-width: 2.5;
+  paint-order: stroke;
+}
+.timeline .reign.mentioned .block {
+  fill-opacity: 0.6;
+  stroke: var(--gold);
+  stroke-width: 2;
+}
+
+.timeline .link {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  opacity: 0.6;
+}
+/* Links draw themselves out from the selection (pathLength="1"). */
+.timeline .link:not(.to-event) {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 0.6s ease-out forwards;
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.timeline .link.to-event {
+  stroke-dasharray: 3 3;
+  opacity: 0.45;
+  animation: appear 0.6s ease-out;
+}
+
+/* Kingdoms track. Each house has a tone (.tone-N): David's line is gold, so
+   it reads at a glance through Judah. */
+.timeline .reign {
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.timeline .reign .block {
+  fill: var(--tone);
+  fill-opacity: 0.26;
+  transition: fill-opacity 0.15s;
+}
+.timeline .reign.tone-0 .block {
+  fill-opacity: 0.36;
+}
+.timeline .reign.sub .block {
+  fill-opacity: 0.85;
+}
+.timeline .reign:hover .block {
+  fill-opacity: 0.5;
+}
+.timeline .reign.focus .block {
+  fill-opacity: 0.55;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.timeline .reign text {
+  font-size: 11.5px;
+  fill: var(--ink-2);
+  pointer-events: none;
+}
+.timeline .reign:hover text,
+.timeline .reign.focus text {
+  fill: var(--ink);
+}
+.timeline .reign.tall text {
+  font: 600 13px var(--serif);
+  fill: var(--ink);
+}
+.timeline .reign.dim,
+.timeline .house.dim,
+.timeline .kingdom-name.dim {
+  opacity: 0.3;
+}
+.timeline .kingdom-name {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  fill: var(--ink-3);
+  cursor: pointer;
+}
+.timeline .kingdom-name:hover {
+  fill: var(--accent);
+}
+.timeline .house {
+  font: italic 11.5px var(--serif);
+  fill: color-mix(in srgb, var(--tone) 65%, var(--ink));
+  pointer-events: none;
+}
+.timeline .fate {
+  font: italic 11.5px var(--serif);
+  fill: var(--ink-3);
+  pointer-events: none;
+}
+
+.timeline .strip {
+  cursor: pointer;
+}
+.timeline .strip-hit {
+  fill: transparent;
+}
+.timeline .strip-era {
+  fill: var(--band);
+  stroke: var(--rule);
+}
+.timeline .strip-era.alt {
+  fill: var(--rule);
+}
+.timeline .strip-bin {
+  fill: var(--events);
+  opacity: 0.55;
+}
+.timeline .strip-window {
+  fill: var(--gold);
+  fill-opacity: 0.12;
+  stroke: var(--gold);
+  stroke-width: 1.5;
+}
+.timeline .strip-label {
+  font-size: 11px;
+  fill: var(--ink-3);
+}
+.timeline .vignette {
+  pointer-events: none;
+}
+
+.timeline .tooltip {
+  position: absolute;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.8rem;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  box-shadow: 0 4px 14px var(--shadow);
+  white-space: nowrap;
+  animation: appear 0.12s;
+}
+.timeline .tooltip span {
+  color: var(--ink-2);
+}
+
+.timeline .card {
+  position: absolute;
+  width: 340px;
+  padding: 1rem 1.15rem 1.1rem;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  box-shadow: 0 14px 40px var(--shadow);
+  transition:
+    left 0.3s,
+    top 0.3s;
+  animation: card-in 0.2s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+.timeline .card .kind {
+  margin: 0;
+  font: 600 0.65rem var(--sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.timeline .card h2 {
+  margin: 0.2rem 1.25rem 0.1rem 0;
+  font-size: 1.5rem;
+}
+.timeline .card .when {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ink-2);
+}
+.timeline .card .throne {
+  color: var(--gold);
+}
+.timeline .card .summary {
+  margin: 0.6rem 0;
+  font: 0.95rem/1.5 var(--serif);
+  color: var(--ink-2);
+}
+.timeline .card-buttons {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.45rem;
+  display: flex;
+  align-items: center;
+}
+.timeline .card .close,
+.timeline .card .fold {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font-size: 1.2rem;
+  line-height: 1;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.timeline .card .close:hover,
+.timeline .card .fold:hover {
+  background: var(--wash);
+  color: var(--ink);
+}
+.timeline .card h2 {
+  margin-right: 4rem;
+}
+
+/* Folded: just the name and dates, so the selection's links show. */
+.timeline .card.folded {
+  padding: 0.35rem 4.6rem 0.35rem 0.4rem;
+}
+.timeline .card .folded-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 2rem;
+  padding: 0.2rem 0.6rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+}
+.timeline .card .folded-title:hover {
+  background: var(--wash);
+}
+/* The name comes first; the dates give way to it. */
+.timeline .card .folded-title strong,
+.timeline .card .folded-title span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.timeline .card .folded-title strong {
+  flex: 0 1 auto;
+  font: 600 1.05rem var(--serif);
+}
+.timeline .card .folded-title span {
+  flex: 1 1 0;
+  font-size: 0.8rem;
+  color: var(--ink-2);
+}
+.timeline .chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.5rem 0;
+  font-size: 0.78rem;
+}
+.timeline .chips .label {
+  width: 3.5rem;
+  color: var(--ink-3);
+}
+.timeline .chip {
+  font: inherit;
+  padding: 0.1rem 0.55rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--wash);
+  color: var(--ink);
+  cursor: pointer;
+}
+.timeline .chip:hover {
+  background: var(--rule);
+}
+.timeline .more,
+.timeline .events {
+  color: var(--ink-3);
+  font-size: 0.78rem;
+}
+.timeline .events {
+  margin: 0 0 0.6rem;
+}
+.timeline .card .open {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.timeline .corner {
+  position: absolute;
+  left: 1.25rem;
+  bottom: 1.1rem;
+  font-size: 0.75rem;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+.timeline .corner p {
+  margin: 0;
+}
+.timeline .zoom-buttons {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1.3rem;
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Where the strip reaches the corner, the hint gives way to it. */
+@media (max-width: 1000px) {
+  .timeline .corner {
+    display: none;
+  }
+}
+
+/* Narrow panes: the card becomes a bottom sheet; the zoom buttons give way to
+   the strip too (pinch or scroll to zoom). */
+@media (max-width: 700px) {
+  .timeline .card {
+    left: 0.75rem !important;
+    right: 0.75rem;
+    top: auto !important;
+    bottom: 4.5rem;
+    width: auto;
+  }
+  .timeline .corner,
+  .timeline .zoom-buttons {
+    display: none;
+  }
+}
